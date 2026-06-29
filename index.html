@@ -1,166 +1,842 @@
-<p> </p>
-<p>Sehari di Pondok — Muhammad Abdul Manaf</p>
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sehari di Pondok — Muhammad Abdul Manaf</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,600;0,700;1,400;1,600&family=Lora:ital,wght@0,400;0,500;0,600;1,400&display=swap" rel="stylesheet">
+    <style>
+        *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+        :root {
+            --bg: #0b0f1a;
+            --bg2: #111827;
+            --text: #e4ddd2;
+            --muted: #8a8070;
+            --accent: #c9a84c;
+            --accent-dim: rgba(201, 168, 76, 0.15);
+            --card: #151d2e;
+            --border: #1e2a3d;
+            --serif: 'Playfair Display', Georgia, serif;
+            --body: 'Lora', Georgia, serif;
+        }
+
+        html { scroll-behavior: smooth; }
+
+        body {
+            background: var(--bg);
+            color: var(--text);
+            font-family: var(--body);
+            font-size: 17px;
+            line-height: 1.85;
+            overflow-x: hidden;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        /* Progress Bar */
+        #progress-bar {
+            position: fixed;
+            top: 0;
+            left: 0;
+            height: 3px;
+            background: linear-gradient(90deg, var(--accent), #e8c86a);
+            width: 0%;
+            z-index: 1000;
+            transition: width 0.1s linear;
+        }
+
+        /* Stars Background */
+        #stars {
+            position: fixed;
+            top: 0; left: 0;
+            width: 100%; height: 100%;
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        .star {
+            position: absolute;
+            background: #fff;
+            border-radius: 50%;
+            opacity: 0;
+            animation: twinkle var(--dur) ease-in-out infinite;
+            animation-delay: var(--delay);
+        }
+
+        @keyframes twinkle {
+            0%, 100% { opacity: 0.1; }
+            50% { opacity: var(--max-op); }
+        }
+
+        /* Content Wrapper */
+        .content-wrap {
+            position: relative;
+            z-index: 1;
+            max-width: 680px;
+            margin: 0 auto;
+            padding: 0 24px;
+        }
+
+        /* Hero */
+        .hero {
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+            padding: 60px 0;
+        }
+
+        .hero-label {
+            font-family: var(--body);
+            font-size: 12px;
+            letter-spacing: 4px;
+            text-transform: uppercase;
+            color: var(--accent);
+            margin-bottom: 32px;
+            opacity: 0;
+            transform: translateY(20px);
+            animation: fadeUp 1s ease forwards 0.3s;
+        }
+
+        .hero-title {
+            font-family: var(--serif);
+            font-size: clamp(32px, 7vw, 56px);
+            font-weight: 600;
+            line-height: 1.2;
+            color: #fff;
+            margin-bottom: 20px;
+            opacity: 0;
+            transform: translateY(20px);
+            animation: fadeUp 1s ease forwards 0.6s;
+        }
+
+        .hero-subtitle {
+            font-family: var(--body);
+            font-size: 15px;
+            color: var(--muted);
+            margin-bottom: 48px;
+            opacity: 0;
+            transform: translateY(20px);
+            animation: fadeUp 1s ease forwards 0.9s;
+        }
+
+        .hero-meta {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 8px;
+            opacity: 0;
+            transform: translateY(20px);
+            animation: fadeUp 1s ease forwards 1.2s;
+        }
+
+        .hero-author {
+            font-family: var(--serif);
+            font-size: 18px;
+            font-style: italic;
+            color: var(--text);
+        }
+
+        .hero-location {
+            font-size: 13px;
+            color: var(--muted);
+        }
+
+        .hero-divider {
+            width: 40px;
+            height: 1px;
+            background: var(--accent);
+            margin: 16px 0;
+            opacity: 0;
+            animation: fadeUp 1s ease forwards 1.1s;
+        }
+
+        .read-time {
+            font-size: 12px;
+            color: var(--muted);
+            margin-top: 40px;
+            opacity: 0;
+            transform: translateY(20px);
+            animation: fadeUp 1s ease forwards 1.5s;
+        }
+
+        .scroll-hint {
+            position: absolute;
+            bottom: 40px;
+            left: 50%;
+            transform: translateX(-50%);
+            opacity: 0;
+            animation: fadeUp 1s ease forwards 2s, bounce 2s ease-in-out infinite 3s;
+        }
+
+        .scroll-hint svg {
+            width: 20px;
+            height: 20px;
+            stroke: var(--muted);
+            stroke-width: 2;
+            fill: none;
+        }
+
+        @keyframes bounce {
+            0%, 100% { transform: translateX(-50%) translateY(0); }
+            50% { transform: translateX(-50%) translateY(8px); }
+        }
+
+        @keyframes fadeUp {
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Sections */
+        .section {
+            padding: 60px 0;
+            opacity: 0;
+            transform: translateY(30px);
+            transition: opacity 0.8s ease, transform 0.8s ease;
+        }
+
+        .section.visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        .section-title {
+            font-family: var(--serif);
+            font-size: clamp(22px, 4.5vw, 30px);
+            font-weight: 600;
+            color: #fff;
+            margin-bottom: 32px;
+            line-height: 1.3;
+        }
+
+        .section-title::before {
+            content: '';
+            display: block;
+            width: 32px;
+            height: 2px;
+            background: var(--accent);
+            margin-bottom: 16px;
+        }
+
+        p {
+            margin-bottom: 20px;
+            color: var(--text);
+        }
+
+        p.last-in-section {
+            margin-bottom: 0;
+        }
+
+        em {
+            color: var(--accent);
+            font-style: italic;
+        }
+
+        strong {
+            color: #fff;
+            font-weight: 600;
+        }
+
+        /* Highlight quote within text */
+        .highlight-quote {
+            border-left: 2px solid var(--accent);
+            padding: 16px 20px;
+            margin: 28px 0;
+            background: var(--accent-dim);
+            border-radius: 0 8px 8px 0;
+            font-style: italic;
+            color: #d4cbbf;
+            font-size: 16px;
+            line-height: 1.75;
+        }
+
+        /* Special "Bahwa..." Section */
+        .bahwa-section {
+            padding: 80px 0;
+        }
+
+        .bahwa-intro {
+            font-family: var(--serif);
+            font-size: clamp(18px, 3.5vw, 22px);
+            color: var(--text);
+            line-height: 1.8;
+            margin-bottom: 48px;
+            text-align: center;
+        }
+
+        .bahua-leading {
+            font-family: var(--serif);
+            font-size: clamp(20px, 4vw, 26px);
+            color: #fff;
+            font-style: italic;
+            text-align: center;
+            margin-bottom: 48px;
+            line-height: 1.6;
+        }
+
+        .bahwa-card {
+            position: relative;
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-left: 3px solid var(--accent);
+            border-radius: 12px;
+            padding: 24px 24px 24px 28px;
+            margin-bottom: 20px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            opacity: 0;
+            transform: translateX(-20px);
+        }
+
+        .bahwa-card.visible {
+            opacity: 1;
+            transform: translateX(0);
+        }
+
+        .bahwa-card:hover {
+            border-left-color: #e8c86a;
+            background: #1a2540;
+            transform: translateX(4px);
+            box-shadow: 0 4px 24px rgba(201, 168, 76, 0.08);
+        }
+
+        .bahwa-card .bahwa-label {
+            font-family: var(--serif);
+            font-weight: 600;
+            color: var(--accent);
+            font-size: 15px;
+            margin-bottom: 8px;
+        }
+
+        .bahwa-card p {
+            margin: 0;
+            color: var(--text);
+            font-size: 16px;
+            line-height: 1.7;
+        }
+
+        .bahwa-card .bahwa-dash {
+            color: var(--accent);
+            font-weight: 600;
+        }
+
+        .copy-toast {
+            position: fixed;
+            bottom: 32px;
+            left: 50%;
+            transform: translateX(-50%) translateY(20px);
+            background: var(--accent);
+            color: var(--bg);
+            font-family: var(--body);
+            font-size: 13px;
+            font-weight: 600;
+            padding: 10px 24px;
+            border-radius: 100px;
+            opacity: 0;
+            pointer-events: none;
+            transition: all 0.4s ease;
+            z-index: 2000;
+        }
+
+        .copy-toast.show {
+            opacity: 1;
+            transform: translateX(-50%) translateY(0);
+        }
+
+        /* Nadhif Ending */
+        .nadhif-ending {
+            text-align: center;
+            padding: 80px 0 40px;
+        }
+
+        .nadhif-ending .nadhif-p {
+            font-family: var(--serif);
+            font-size: clamp(18px, 3.5vw, 22px);
+            color: var(--text);
+            line-height: 1.8;
+            margin-bottom: 16px;
+        }
+
+        .nadhif-ending .nadhif-punchline {
+            font-family: var(--serif);
+            font-size: clamp(20px, 4vw, 26px);
+            color: var(--accent);
+            font-style: italic;
+            line-height: 1.6;
+            margin-top: 24px;
+        }
+
+        /* Mungkin Section */
+        .mungkin-section {
+            padding: 60px 0;
+        }
+
+        .mungkin-section p {
+            font-size: 16.5px;
+            line-height: 1.9;
+        }
+
+        /* Footer */
+        .footer {
+            text-align: center;
+            padding: 40px 0 80px;
+            border-top: 1px solid var(--border);
+            margin-top: 40px;
+        }
+
+        .footer p {
+            font-size: 13px;
+            color: var(--muted);
+            margin-bottom: 4px;
+        }
+
+        .footer .footer-accent {
+            color: var(--accent);
+        }
+
+        /* Share Button */
+        .share-section {
+            text-align: center;
+            padding: 20px 0 0;
+        }
+
+        .share-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            background: var(--accent);
+            color: var(--bg);
+            font-family: var(--body);
+            font-size: 14px;
+            font-weight: 600;
+            padding: 14px 32px;
+            border: none;
+            border-radius: 100px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-decoration: none;
+        }
+
+        .share-btn:hover {
+            background: #e8c86a;
+            transform: translateY(-2px);
+            box-shadow: 0 8px 24px rgba(201, 168, 76, 0.25);
+        }
+
+        .share-btn svg {
+            width: 18px;
+            height: 18px;
+            fill: var(--bg);
+        }
+
+        /* Back to Top */
+        #back-top {
+            position: fixed;
+            bottom: 28px;
+            right: 28px;
+            width: 44px;
+            height: 44px;
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            opacity: 0;
+            pointer-events: none;
+            transition: all 0.3s ease;
+            z-index: 999;
+        }
+
+        #back-top.show {
+            opacity: 1;
+            pointer-events: auto;
+        }
+
+        #back-top:hover {
+            background: var(--accent);
+            border-color: var(--accent);
+        }
+
+        #back-top svg {
+            width: 18px;
+            height: 18px;
+            stroke: var(--muted);
+            stroke-width: 2.5;
+            fill: none;
+            transition: stroke 0.3s;
+        }
+
+        #back-top:hover svg {
+            stroke: var(--bg);
+        }
+
+        /* Separator */
+        .sep {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px 0;
+            gap: 16px;
+        }
+
+        .sep-line {
+            width: 60px;
+            height: 1px;
+            background: var(--border);
+        }
+
+        .sep-dot {
+            width: 4px;
+            height: 4px;
+            background: var(--accent);
+            border-radius: 50%;
+        }
+
+        /* Responsive */
+        @media (max-width: 640px) {
+            body { font-size: 16px; line-height: 1.8; }
+            .content-wrap { padding: 0 20px; }
+            .section { padding: 48px 0; }
+            .bahwa-section { padding: 60px 0; }
+            .bahwa-card { padding: 20px 20px 20px 24px; }
+            .nadhif-ending { padding: 60px 0 32px; }
+            #back-top { bottom: 20px; right: 20px; width: 40px; height: 40px; }
+        }
+    </style>
+</head>
+<body>
+
 <!-- Progress Bar -->
-<div id="progress-bar"> </div>
+<div id="progress-bar"></div>
+
 <!-- Stars -->
-<div id="stars"> </div>
+<div id="stars"></div>
+
 <!-- Copy Toast -->
-<div id="copyToast" class="copy-toast">✓ Tersalin ke clipboard</div>
+<div class="copy-toast" id="copyToast">✓ Tersalin ke clipboard</div>
+
 <!-- Back to Top -->
-<div id="back-top"> </div>
+<div id="back-top" onclick="window.scrollTo({top:0,behavior:'smooth'})">
+    <svg viewBox="0 0 24 24"><polyline points="18 15 12 9 6 15"></polyline></svg>
+</div>
+
 <!-- Hero -->
-<div class="content-wrap"><header class="hero">
-<div class="hero-label">Cerita Santri</div>
-<h1 class="hero-title">Sehari di Pondok</h1>
-<p class="hero-subtitle">Pondok Pesantren Nurul Jadid, Pemuteran, Bali</p>
-<div class="hero-divider"> </div>
-<div class="hero-meta"><span class="hero-author">Muhammad Abdul Manaf</span> <span class="hero-location">Singaraja, 30 Juni 2026</span></div>
-<div class="read-time">Bacaan ± 5 menit</div>
-<div class="scroll-hint"> </div>
-</header><!-- Sepertiga Malam -->
-<section class="section">
-<h2 class="section-title">Sepertiga Malam yang Berat dan Setia</h2>
-<p>Jam empat pagi di Pemuteran bukan pagi yang biasa. Anginnya turun dari bukit, menyusup dari celah jendela asrama, menggigit pelan siapa saja yang mencoba membuka mata. Dan di tengah semua itu, ada suara ustadz atau kak pengurus mengetuk-ngetuk pintu, memanggil nama-nama kami yang masih terbenam di bawah sarung tipis.</p>
-<p>Di sinilah drama kecil itu selalu dimulai.</p>
-<p>Aku dan Nadhif — Nadhif Faiz Arrasyadi, sahabat yang entah bagaimana selalu tidur di sampingku — biasanya tidak langsung bangun. Mata ini berat sekali, seperti ada yang memasang beban di kedua kelopaknya. Dan Nadhif, bukannya membantu, malah berbisik setengah menghasut, <em>"Manaf, sebentar lagi..."</em> Maklum, Nadhif ini memang makhluk yang paling damai hidupnya kalau sedang tidur. Di manapun, kapanpun, ia bisa tertidur — dan aku sering menjadi korban rayuan lembutnya untuk ikut memejamkan mata kembali.</p>
-<p>Tapi akhirnya kami bangun juga. Aku biasanya langsung ambil wudhu — kadang sikat gigi dulu kalau sedang mood, tapi jujur saja, lebih sering aku skip dan langsung ke kran. Tidak ada waktu untuk berlama-lama.</p>
-<p>Lalu kami berjalan berdua ke mushala, menembus dinginnya angin Pemuteran yang malam itu selalu terasa lebih tajam dari biasanya. Kadang kami berdua memakai sorban. Tapi kalau salah satu belum dicuci — dan itu sering terjadi — Nadhif yang paling tidak kuat dingin. Maka sorbanku berpindah ke bahunya, dan aku melangkah tanpa sorban, pura-pura tidak kedinginan. <em>Tidak apa-apa, batinku, "saya kan kesatrianya Panglima Irvan."</em></p>
-<p>Kak Irvan — kakak kelas kami yang paling baik sekaligus paling tegas — memang sering jadi semangat tersendiri. Nama beliau seperti panji perang yang kami bawa dalam hati.</p>
-<p>Di mushala, kami bergabung bersama para prajurit lain yang juga sedang berjuang melawan kantuk demi Tahajud dan Witir. Setelah shalat dan doa, aku biasanya mengaji — mencari hafalan Al-Qur'an untuk disetorkan malam nanti. Nadhif menemani. Tapi menemani versi Nadhif artinya: duduk di sebelahku, lalu tidak lama kemudian tertidur. Aku sudah maklum. Aku sudah tidak protes. Itu memang Nadhif.</p>
-</section>
-<div class="sep"> </div>
-<!-- Subuh -->
-<section class="section">
-<h2 class="section-title">Subuh yang Oleng dan Dzikir yang Sepi</h2>
-<p>Adzan Subuh berkumandang. Kami bangkit untuk shalat sunnah qabliyah, lalu berjamaah Subuh. Di sinilah perjuangan sesungguhnya dimulai — mempertahankan kesadaran saat badan masih meminta jatah tidurnya.</p>
-<p>Aku pernah — dan ini benar-benar terjadi — tertidur saat tahiyat akhir. Yang lain sudah salam, aku masih diam tertunduk. Baru ketika ada yang mencolek bahuku, aku tersentak dan buru-buru ikut salam. Entah itu sah atau tidak, aku serahkan urusannya kepada Allah.</p>
-<p>Setelah shalat, dzikir bersama dimulai. Tapi pemandangan di sekelilingku sungguh mengharukan sekaligus menggelikan — banyak rekan yang sudah kembali terlelap. Kepala-kepala mengangguk bukan karena khusyuk, melainkan karena kantuk. Aku mencoba membangunkan mereka pelan-pelan, <em>"Ayo, ayo bangun, baca dzikirnya..."</em> Ada yang langsung melek, ada yang cuma bergumam lalu tidur lagi. Ya sudah. Aku sudah berusaha.</p>
-<p>Setelah dzikir dan doa, aku kembali mengaji di teras mushala, bareng Nadhif yang — lagi-lagi — menemani dengan cara tidurnya. Kalau sudah lihat Nadhif tidur di sebelahku, nafsu mengajiku kadang ikut-ikutan pudar. Mata ini juga akhirnya terpejam.</p>
-<p class="last-in-section">Sampai ustadz datang dan memijat pundakku. Atau memanggil namaku. Dan aku langsung terjaga seperti tidak pernah tidur sama sekali.</p>
-</section>
-<div class="sep"> </div>
-<!-- Pagi -->
-<section class="section">
-<h2 class="section-title">Pagi: Sapu, Antrian, dan Sepiring Nasi Berdua</h2>
-<p>Selesai ngaji, aku dan Nadhif balik ke asrama sambil bercanda. Kadang kami jalan sambil mendongak ke langit — kalau langitnya sedang bagus, kami berhenti sejenak dan ngobrol tentang hal-hal yang tidak penting tapi terasa bermakna.</p>
-<p>Lalu piketan. Aku harus cari sapu dulu karena entah kenapa sapu di pondok ini punya kebiasaan menghilang. Kadang aku lupa sendiri naruhnya di mana. Setelah dapat, kami bersih-bersih bersama tim piketan.</p>
-<p>Selesai piketan, antri mandi. Sambil menunggu giliran, aku kadang mampir ke kantin dulu kalau ada yang jaga — beli jajan kecil buat ganjal perut. Setelah mandi dan berpakaian seragam, kami ke depan untuk shalat Dhuha dan apel pagi.</p>
-<div class="highlight-quote">Lalu — momen yang paling aku tunggu — ngambil nasi bareng Nadhif. Kami selalu makan dari satu piring berdua. Mungkin terlihat sepele, tapi entah kenapa nasi itu terasa lebih enak kalau dimakan bersama. Satu piring, dua orang, cukup kenyang, dan selalu ada yang ditertawakan.</div>
-</section>
-<div class="sep"> </div>
-<!-- Sekolah -->
-<section class="section">
-<h2 class="section-title">Sekolah, Kelas, dan Jam Kosong yang Diisi Tidur</h2>
-<p>Masuk kelas, suasana masih ramai. Kalau guru belum datang, kami bercanda, ketawa-ketawa tidak jelas, lempar teka-teki. Tapi begitu guru masuk — hening seketika. Semua duduk manis. Bukan karena takut, tapi karena kami memang diajarkan untuk menghormati.</p>
-<p>Jam pertama selesai, lanjut jam kedua. Di jam kedua inilah kantuk paling rakus menyerang. Kalau gurunya pengertian, biasanya ada ice breaker — teka-teki, permainan kecil — sebelum melanjutkan pelajaran.</p>
-<p class="last-in-section">Setelah sekolah formal usai, aku dan Nadhif langsung ke kamar. Kadang mampir kantin dulu, kadang tidak. Tujuannya satu: tidur. Dan memang tidur. Kadang bablas sampai hampir Dzuhur.</p>
-</section>
-<div class="sep"> </div>
-<!-- Dzuhur -->
-<section class="section">
-<h2 class="section-title">Dzuhur, Tawasul, dan Saat-Saat yang Tidak Pernah Kuceritakan</h2>
-<p>Dzuhur tiba. Jamaah, dzikir, doa, tawasul. Setelah itu ngaji di teras mushala — kali ini semua santri berkumpul di mushala, suasananya lebih ramai dan khidmat.</p>
-<p>Usai ngaji, waktu kosong sebelum Ashar. Di sinilah — di tengah rebahan dan obrolan random — ada momen yang tidak pernah aku ceritakan ke siapa pun.</p>
-<p>Kadang, tanpa sebab yang jelas, rindu itu datang. Bukan rindu yang bikin menangis. Lebih ke sesuatu yang nyangkut di dada, seperti ada yang menarik-narik dari arah rumah. Aku berbaring di kasur, mendengar suara Nadhif yang entah ngobrol dengan siapa di luar, mendengar suara santri lain yang lalu lalang, dan tiba-tiba dunia terasa sunyi.</p>
-<p>Aku tidak pernah bilang ke siapa-siapa. Karena di pondok, mengeluh itu bukan budaya. Kami diajarkan sabar. Jadi aku hanya menatap langit dari jendela kamar, berbisik pelan, <em>"Sabar, Manaf."</em> Lalu besoknya jam empat bangun lagi, dan semuanya berulang.</p>
-<div class="highlight-quote">Tapi sekarang, kalau diingat lagi — justru momen-momen itulah yang paling aku rindu. Bukan saatnya yang menyenangkan, tapi saat di mana aku belajar bahwa sabar itu bukan kata yang diucapkan. Sabar itu diam sambil terus berjalan.</div>
-</section>
-<div class="sep"> </div>
-<!-- Ashar -->
-<section class="section">
-<h2 class="section-title">Ashar, Rotib, dan Diniah yang Penuh Drama</h2>
-<p>Masuk Ashar, wudhu lagi — kadang mandi sekalian karena Pemuteran itu panas, dekat pantai, angin laut memang sejuk tapi tetap saja gerah di siang hari.</p>
-<p>Setelah shalat Ashar berjamaah dan dzikir, kami membaca Ratibul Haddad bersama. Ada yang memimpin di mic, dan jadwalnya bergilir — termasuk aku. Ada sesuatu yang terasa berat sekaligus bangga saat giliran itu tiba: suaramu menggema, dan ratusan santri membaca bersama di belakangmu.</p>
-<p class="last-in-section">Lalu sekolah diniyah. Inilah waktu paling rawan bolos. Selalu ada satu dua orang yang mencoba sembunyi, dan selalu ada ustadz yang tidak kalah cerdasnya mencari. Kisah kucing-kucingan ini hampir selalu berakhir sama: ketahuan, tertawa, lalu kembali ke kelas.</p>
-</section>
-<div class="sep"> </div>
-<!-- Sore -->
-<section class="section">
-<h2 class="section-title">Sore: Piketan Lagi, Antri Lagi, Bukit di Depan Mata</h2>
-<p>Diniyah selesai, ganti baju kotor, piketan sore. Di pondok ini piketan memang dua kali sehari — pagi dan sore — dan itu sudah menjadi ritme tubuh sendiri.</p>
-<p>Selesai piketan, antri mandi lagi. Tapi antrian sore ini terasa lebih santai. Aku dan Nadhif biasa berdiri menghadap bukit yang berdiri kokoh di depan pesantren, ngobrol hal-hal random sambil menunggu giliran. Bukit itu seperti saksi bisu dari semua cerita kami.</p>
-<div class="highlight-quote">Kalau tidak ada jadwal Istighasah, aku dan Nadhif makan dulu sebelum Maghrib. Tapi kalau ada jadwal, makan harus ditunda. Karena satu hal yang menjadi hukum tidak tertulis antara aku dan Nadhif: kami makan harus bersama. Tidak boleh salah satu duluan. Kecuali kalau sudah benar-benar tidak tahan lapar.</div>
-</section>
-<div class="sep"> </div>
-<!-- Maghrib -->
-<section class="section">
-<h2 class="section-title">Maghrib, Yasin, dan Malam yang Penuh Cahaya</h2>
-<p>Maghrib datang dengan tenang. Jamaah, dzikir, doa — lalu pembacaan Yasin bersama. Setiap malam, tanpa gagal. Dan seperti Ratibul Haddad, ada yang memimpin di mic, dan aku termasuk yang mendapat giliran itu. Suara Yasin bersahutan di mushala terasa seperti selimut hangat yang menyelimuti malam.</p>
-<p>Setelah Yasin, tadarus Al-Qur'an per kelompok. Di kelompokku, setiap malam, ustadz atau yang memimpin sering menyisipkan cerita — tentang Nabi, tentang Al-Qur'an, tentang kisah-kisah yang membuat iman ini terasa lebih hidup. Aku selalu menunggu sesi itu.</p>
-<p>Tapi ada satu momen di waktu setelah maghrib yang selalu aku ingat. Kadang setelah ngaji selesai, aku dipanggil Fahril ke cangkruk — ternyata Kak Irvan sudah selesai jaga toko Mbak Neng di depan. Waktu itu Kak Irvan memang jaga toko bersama Fahril adiknya di pondok dari habis diniyah sampai Maghrib.</p>
-<p>Begitu sampai di cangkruk, Kak Irvan langsung bilang, <em>"Manaf, minta tolong pijetin bentar nggeh."</em> Aku duduk di belakang beliau, mulai mijit dari pundak, leher, sampai pinggang. Kadang kepalanya juga aku pijit sambil ditarik-tarik pelan karena memang itu yang beliau suka.</p>
-<p>Sesekali Ulill juga ada di sana, ikut ngobrol. Selama mijit, Kak Irvan sering bercerita — tentang sejarah Islam, Sirah Nabawiyah, kisah para panglima, sampai peperangan Islam. Aku hanya diam, mendengarkan, sambil tangan aku terus bergerak memijit. Dari situ aku jadi sering mendengar cerita-cerita yang menambah semangat dan wawasan.</p>
-<p class="last-in-section">Momen seperti itu — duduk di cangkruk, malam setelah maghrib, Kak Irvan bercerita, Fahril nyengir, Ulill menyimak — kalau sekarang diingat, kenangan yang sulit dilupakan.</p>
-</section>
-<div class="sep"> </div>
-<!-- Malam Ahad -->
-<section class="section">
-<h2 class="section-title">Malam Ahad: Shalawat, dan Benteng-bentengan</h2>
-<p>Malam Ahad adalah malam istimewa. Mudarasah libur. Gantinya, kami membaca Shalawat Nariyah 4444 kali — dengan batu kerikil sebagai penghitung, dibagi rata ke setiap santri. Suara shalawat mengalun pelan tapi bersama-sama, dan ada kehangatan yang sulit dijelaskan saat ratusan mulut bergerak dalam satu irama.</p>
-<p>Setelah selesai, aku bergegas ke belakang. Di sana, rekan-rekan grup hadrah sudah berkumpul, bershalawat lagi dengan rebana dan suara. Siapa yang mau ikut, silakan. Siapa yang tidak, tidak apa-apa. Setiap santri punya kesibukannya masing-masing.</p>
-<p>Dan setelah shalawatan, kami main. Main benteng-bentengan, lari-larian, teriak-teriak di bawah langit malam Pemuteran. Ada yang jatuh, ada yang sembunyi di tempat paling mustahil tapi tetap ketangkap, ada yang tertawa sampai tidak bisa berlari. Di momen itu, semua beban seperti luruh. Tidak ada hafalan yang belum disetorkan, tidak ada pikiran tentang besok. Hanya tawa dan malam yang bersahabat.</p>
-</section>
-<div class="sep"> </div>
-<!-- Sebelum Mata Terpejam -->
-<section class="section">
-<h2 class="section-title">Sebelum Mata Terpejam</h2>
-<p>Malam semakin larut. Aku terkadang mandi, lalu bersiap tidur. Nadhif — seperti biasa — sudah menyiapkan tempat tidur lebih dulu. Selain paling ngantukan, dia juga yang paling peka di antara kami. Tanpa diminta, ia sudah tahu apa yang dibutuhkan.</p>
-<p>Sebelum tidur, kami berbaring dan bercerita. Cerita hantu, cerita tentang rumah, tentang masa kecil, tentang hal-hal yang kami rindukan. Obrolan yang tidak berujung, sampai salah satu dari kami pertama kali terdiam.</p>
-<p class="last-in-section">Biasanya aku yang terlebih dahulu terlelap, saking capeknya. Nadhif mungkin masih bicara. Tapi aku sudah tidak mendengar apa-apa.</p>
-</section>
-<!-- Divider before reflection -->
-<div class="sep" style="padding: 40px 0;"> </div>
-<!-- Yang Tidak Kusadari -->
-<section class="section mungkin-section">
-<h2 class="section-title">Yang Tidak Kusadari Saat Itu</h2>
-<p>Dulu, setiap malam sebelum tidur, aku sering berpikir: kapan ya liburan? Kapan ya pulang? Aku menghitung hari seperti orang yang sedang menjalani hukuman. Bangun jam empat, ngaji, sekolah, ngaji lagi, sekolah lagi, piket, mandi, ngaji, tidur — dan mengulang. Terasa monoton. Terasa berat. Terasa seperti rutinitas yang tidak punya ujung.</p>
-<p>Tapi sekarang — setelah semua itu berlalu — aku baru paham sesuatu yang dulu terlalu besar untuk dimengerti oleh versi Manaf yang masih tidur berdampingan dengan Nadhif di asrama Pemuteran:</p>
-</section>
-<!-- BAHWA CARDS -->
-<section class="bahwa-section">
-<div class="bahua-leading">Hari-hari yang kita anggap biasa, justru adalah hari-hari yang paling tidak biasa.</div>
-<div class="bahwa-card" data-quote="Bahwa bangun jam empat menembus dingin bersama sorban yang diperebutkan, itu adalah kebebasan — bukan keterpaksaan.">
-<div class="bahwa-label">Bahwa...</div>
-<p>Bangun jam empat menembus dingin bersama sorban yang diperebutkan, itu adalah <span class="bahwa-dash">kebebasan</span> — bukan keterpaksaan.</p>
+<div class="content-wrap">
+    <header class="hero">
+        <div class="hero-label">Cerita Santri</div>
+        <h1 class="hero-title">Sehari di Pondok</h1>
+        <p class="hero-subtitle">Pondok Pesantren Nurul Jadid, Pemuteran, Bali</p>
+        <div class="hero-divider"></div>
+        <div class="hero-meta">
+            <span class="hero-author">Muhammad Abdul Manaf</span>
+            <span class="hero-location">Singaraja, 30 Juni 2026</span>
+        </div>
+        <div class="read-time">Bacaan ± 5 menit</div>
+        <div class="scroll-hint">
+            <svg viewBox="0 0 24 24"><polyline points="6 9 12 15 18 9"></polyline></svg>
+        </div>
+    </header>
+
+    <!-- Sepertiga Malam -->
+    <section class="section">
+        <h2 class="section-title">Sepertiga Malam yang Berat dan Setia</h2>
+        <p>Jam empat pagi di Pemuteran bukan pagi yang biasa. Anginnya turun dari bukit, menyusup dari celah jendela asrama, menggigit pelan siapa saja yang mencoba membuka mata. Dan di tengah semua itu, ada suara ustadz atau kak pengurus mengetuk-ngetuk pintu, memanggil nama-nama kami yang masih terbenam di bawah sarung tipis.</p>
+        <p>Di sinilah drama kecil itu selalu dimulai.</p>
+        <p>Aku dan Nadhif — Nadhif Faiz Arrasyadi, sahabat yang entah bagaimana selalu tidur di sampingku — biasanya tidak langsung bangun. Mata ini berat sekali, seperti ada yang memasang beban di kedua kelopaknya. Dan Nadhif, bukannya membantu, malah berbisik setengah menghasut, <em>"Manaf, sebentar lagi..."</em> Maklum, Nadhif ini memang makhluk yang paling damai hidupnya kalau sedang tidur. Di manapun, kapanpun, ia bisa tertidur — dan aku sering menjadi korban rayuan lembutnya untuk ikut memejamkan mata kembali.</p>
+        <p>Tapi akhirnya kami bangun juga. Aku biasanya langsung ambil wudhu — kadang sikat gigi dulu kalau sedang mood, tapi jujur saja, lebih sering aku skip dan langsung ke kran. Tidak ada waktu untuk berlama-lama.</p>
+        <p>Lalu kami berjalan berdua ke mushala, menembus dinginnya angin Pemuteran yang malam itu selalu terasa lebih tajam dari biasanya. Kadang kami berdua memakai sorban. Tapi kalau salah satu belum dicuci — dan itu sering terjadi — Nadhif yang paling tidak kuat dingin. Maka sorbanku berpindah ke bahunya, dan aku melangkah tanpa sorban, pura-pura tidak kedinginan. <em>Tidak apa-apa, batinku, "saya kan kesatrianya Panglima Irvan."</em></p>
+        <p>Kak Irvan — kakak kelas kami yang paling baik sekaligus paling tegas — memang sering jadi semangat tersendiri. Nama beliau seperti panji perang yang kami bawa dalam hati.</p>
+        <p>Di mushala, kami bergabung bersama para prajurit lain yang juga sedang berjuang melawan kantuk demi Tahajud dan Witir. Setelah shalat dan doa, aku biasanya mengaji — mencari hafalan Al-Qur'an untuk disetorkan malam nanti. Nadhif menemani. Tapi menemani versi Nadhif artinya: duduk di sebelahku, lalu tidak lama kemudian tertidur. Aku sudah maklum. Aku sudah tidak protes. Itu memang Nadhif.</p>
+    </section>
+
+    <div class="sep"><div class="sep-line"></div><div class="sep-dot"></div><div class="sep-line"></div></div>
+
+    <!-- Subuh -->
+    <section class="section">
+        <h2 class="section-title">Subuh yang Oleng dan Dzikir yang Sepi</h2>
+        <p>Adzan Subuh berkumandang. Kami bangkit untuk shalat sunnah qabliyah, lalu berjamaah Subuh. Di sinilah perjuangan sesungguhnya dimulai — mempertahankan kesadaran saat badan masih meminta jatah tidurnya.</p>
+        <p>Aku pernah — dan ini benar-benar terjadi — tertidur saat tahiyat akhir. Yang lain sudah salam, aku masih diam tertunduk. Baru ketika ada yang mencolek bahuku, aku tersentak dan buru-buru ikut salam. Entah itu sah atau tidak, aku serahkan urusannya kepada Allah.</p>
+        <p>Setelah shalat, dzikir bersama dimulai. Tapi pemandangan di sekelilingku sungguh mengharukan sekaligus menggelikan — banyak rekan yang sudah kembali terlelap. Kepala-kepala mengangguk bukan karena khusyuk, melainkan karena kantuk. Aku mencoba membangunkan mereka pelan-pelan, <em>"Ayo, ayo bangun, baca dzikirnya..."</em> Ada yang langsung melek, ada yang cuma bergumam lalu tidur lagi. Ya sudah. Aku sudah berusaha.</p>
+        <p>Setelah dzikir dan doa, aku kembali mengaji di teras mushala, bareng Nadhif yang — lagi-lagi — menemani dengan cara tidurnya. Kalau sudah lihat Nadhif tidur di sebelahku, nafsu mengajiku kadang ikut-ikutan pudar. Mata ini juga akhirnya terpejam.</p>
+        <p class="last-in-section">Sampai ustadz datang dan memijat pundakku. Atau memanggil namaku. Dan aku langsung terjaga seperti tidak pernah tidur sama sekali.</p>
+    </section>
+
+    <div class="sep"><div class="sep-line"></div><div class="sep-dot"></div><div class="sep-line"></div></div>
+
+    <!-- Pagi -->
+    <section class="section">
+        <h2 class="section-title">Pagi: Sapu, Antrian, dan Sepiring Nasi Berdua</h2>
+        <p>Selesai ngaji, aku dan Nadhif balik ke asrama sambil bercanda. Kadang kami jalan sambil mendongak ke langit — kalau langitnya sedang bagus, kami berhenti sejenak dan ngobrol tentang hal-hal yang tidak penting tapi terasa bermakna.</p>
+        <p>Lalu piketan. Aku harus cari sapu dulu karena entah kenapa sapu di pondok ini punya kebiasaan menghilang. Kadang aku lupa sendiri naruhnya di mana. Setelah dapat, kami bersih-bersih bersama tim piketan.</p>
+        <p>Selesai piketan, antri mandi. Sambil menunggu giliran, aku kadang mampir ke kantin dulu kalau ada yang jaga — beli jajan kecil buat ganjal perut. Setelah mandi dan berpakaian seragam, kami ke depan untuk shalat Dhuha dan apel pagi.</p>
+        <div class="highlight-quote">Lalu — momen yang paling aku tunggu — ngambil nasi bareng Nadhif. Kami selalu makan dari satu piring berdua. Mungkin terlihat sepele, tapi entah kenapa nasi itu terasa lebih enak kalau dimakan bersama. Satu piring, dua orang, cukup kenyang, dan selalu ada yang ditertawakan.</div>
+    </section>
+
+    <div class="sep"><div class="sep-line"></div><div class="sep-dot"></div><div class="sep-line"></div></div>
+
+    <!-- Sekolah -->
+    <section class="section">
+        <h2 class="section-title">Sekolah, Kelas, dan Jam Kosong yang Diisi Tidur</h2>
+        <p>Masuk kelas, suasana masih ramai. Kalau guru belum datang, kami bercanda, ketawa-ketawa tidak jelas, lempar teka-teki. Tapi begitu guru masuk — hening seketika. Semua duduk manis. Bukan karena takut, tapi karena kami memang diajarkan untuk menghormati.</p>
+        <p>Jam pertama selesai, lanjut jam kedua. Di jam kedua inilah kantuk paling rakus menyerang. Kalau gurunya pengertian, biasanya ada ice breaker — teka-teki, permainan kecil — sebelum melanjutkan pelajaran.</p>
+        <p class="last-in-section">Setelah sekolah formal usai, aku dan Nadhif langsung ke kamar. Kadang mampir kantin dulu, kadang tidak. Tujuannya satu: tidur. Dan memang tidur. Kadang bablas sampai hampir Dzuhur.</p>
+    </section>
+
+    <div class="sep"><div class="sep-line"></div><div class="sep-dot"></div><div class="sep-line"></div></div>
+
+    <!-- Dzuhur -->
+    <section class="section">
+        <h2 class="section-title">Dzuhur, Tawasul, dan Saat-Saat yang Tidak Pernah Kuceritakan</h2>
+        <p>Dzuhur tiba. Jamaah, dzikir, doa, tawasul. Setelah itu ngaji di teras mushala — kali ini semua santri berkumpul di mushala, suasananya lebih ramai dan khidmat.</p>
+        <p>Usai ngaji, waktu kosong sebelum Ashar. Di sinilah — di tengah rebahan dan obrolan random — ada momen yang tidak pernah aku ceritakan ke siapa pun.</p>
+        <p>Kadang, tanpa sebab yang jelas, rindu itu datang. Bukan rindu yang bikin menangis. Lebih ke sesuatu yang nyangkut di dada, seperti ada yang menarik-narik dari arah rumah. Aku berbaring di kasur, mendengar suara Nadhif yang entah ngobrol dengan siapa di luar, mendengar suara santri lain yang lalu lalang, dan tiba-tiba dunia terasa sunyi.</p>
+        <p>Aku tidak pernah bilang ke siapa-siapa. Karena di pondok, mengeluh itu bukan budaya. Kami diajarkan sabar. Jadi aku hanya menatap langit dari jendela kamar, berbisik pelan, <em>"Sabar, Manaf."</em> Lalu besoknya jam empat bangun lagi, dan semuanya berulang.</p>
+        <div class="highlight-quote">Tapi sekarang, kalau diingat lagi — justru momen-momen itulah yang paling aku rindu. Bukan saatnya yang menyenangkan, tapi saat di mana aku belajar bahwa sabar itu bukan kata yang diucapkan. Sabar itu diam sambil terus berjalan.</div>
+    </section>
+
+    <div class="sep"><div class="sep-line"></div><div class="sep-dot"></div><div class="sep-line"></div></div>
+
+    <!-- Ashar -->
+    <section class="section">
+        <h2 class="section-title">Ashar, Rotib, dan Diniah yang Penuh Drama</h2>
+        <p>Masuk Ashar, wudhu lagi — kadang mandi sekalian karena Pemuteran itu panas, dekat pantai, angin laut memang sejuk tapi tetap saja gerah di siang hari.</p>
+        <p>Setelah shalat Ashar berjamaah dan dzikir, kami membaca Ratibul Haddad bersama. Ada yang memimpin di mic, dan jadwalnya bergilir — termasuk aku. Ada sesuatu yang terasa berat sekaligus bangga saat giliran itu tiba: suaramu menggema, dan ratusan santri membaca bersama di belakangmu.</p>
+        <p class="last-in-section">Lalu sekolah diniyah. Inilah waktu paling rawan bolos. Selalu ada satu dua orang yang mencoba sembunyi, dan selalu ada ustadz yang tidak kalah cerdasnya mencari. Kisah kucing-kucingan ini hampir selalu berakhir sama: ketahuan, tertawa, lalu kembali ke kelas.</p>
+    </section>
+
+    <div class="sep"><div class="sep-line"></div><div class="sep-dot"></div><div class="sep-line"></div></div>
+
+    <!-- Sore -->
+    <section class="section">
+        <h2 class="section-title">Sore: Piketan Lagi, Antri Lagi, Bukit di Depan Mata</h2>
+        <p>Diniyah selesai, ganti baju kotor, piketan sore. Di pondok ini piketan memang dua kali sehari — pagi dan sore — dan itu sudah menjadi ritme tubuh sendiri.</p>
+        <p>Selesai piketan, antri mandi lagi. Tapi antrian sore ini terasa lebih santai. Aku dan Nadhif biasa berdiri menghadap bukit yang berdiri kokoh di depan pesantren, ngobrol hal-hal random sambil menunggu giliran. Bukit itu seperti saksi bisu dari semua cerita kami.</p>
+        <div class="highlight-quote">Kalau tidak ada jadwal Istighasah, aku dan Nadhif makan dulu sebelum Maghrib. Tapi kalau ada jadwal, makan harus ditunda. Karena satu hal yang menjadi hukum tidak tertulis antara aku dan Nadhif: kami makan harus bersama. Tidak boleh salah satu duluan. Kecuali kalau sudah benar-benar tidak tahan lapar.</div>
+    </section>
+
+    <div class="sep"><div class="sep-line"></div><div class="sep-dot"></div><div class="sep-line"></div></div>
+
+    <!-- Maghrib -->
+    <section class="section">
+        <h2 class="section-title">Maghrib, Yasin, dan Malam yang Penuh Cahaya</h2>
+        <p>Maghrib datang dengan tenang. Jamaah, dzikir, doa — lalu pembacaan Yasin bersama. Setiap malam, tanpa gagal. Dan seperti Ratibul Haddad, ada yang memimpin di mic, dan aku termasuk yang mendapat giliran itu. Suara Yasin bersahutan di mushala terasa seperti selimut hangat yang menyelimuti malam.</p>
+        <p>Setelah Yasin, tadarus Al-Qur'an per kelompok. Di kelompokku, setiap malam, ustadz atau yang memimpin sering menyisipkan cerita — tentang Nabi, tentang Al-Qur'an, tentang kisah-kisah yang membuat iman ini terasa lebih hidup. Aku selalu menunggu sesi itu.</p>
+        <p>Tapi ada satu momen di waktu setelah maghrib yang selalu aku ingat. Kadang setelah ngaji selesai, aku dipanggil Fahril ke cangkruk — ternyata Kak Irvan sudah selesai jaga toko Mbak Neng di depan. Waktu itu Kak Irvan memang jaga toko bersama Fahril adiknya di pondok dari habis diniyah sampai Maghrib.</p>
+        <p>Begitu sampai di cangkruk, Kak Irvan langsung bilang, <em>"Manaf, minta tolong pijetin bentar nggeh."</em> Aku duduk di belakang beliau, mulai mijit dari pundak, leher, sampai pinggang. Kadang kepalanya juga aku pijit sambil ditarik-tarik pelan karena memang itu yang beliau suka.</p>
+        <p>Sesekali Ulill juga ada di sana, ikut ngobrol. Selama mijit, Kak Irvan sering bercerita — tentang sejarah Islam, Sirah Nabawiyah, kisah para panglima, sampai peperangan Islam. Aku hanya diam, mendengarkan, sambil tangan aku terus bergerak memijit. Dari situ aku jadi sering mendengar cerita-cerita yang menambah semangat dan wawasan.</p>
+        <p class="last-in-section">Momen seperti itu — duduk di cangkruk, malam setelah maghrib, Kak Irvan bercerita, Fahril nyengir, Ulill menyimak — kalau sekarang diingat, kenangan yang sulit dilupakan.</p>
+    </section>
+
+    <div class="sep"><div class="sep-line"></div><div class="sep-dot"></div><div class="sep-line"></div></div>
+
+    <!-- Malam Ahad -->
+    <section class="section">
+        <h2 class="section-title">Malam Ahad: Shalawat, dan Benteng-bentengan</h2>
+        <p>Malam Ahad adalah malam istimewa. Mudarasah libur. Gantinya, kami membaca Shalawat Nariyah 4444 kali — dengan batu kerikil sebagai penghitung, dibagi rata ke setiap santri. Suara shalawat mengalun pelan tapi bersama-sama, dan ada kehangatan yang sulit dijelaskan saat ratusan mulut bergerak dalam satu irama.</p>
+        <p>Setelah selesai, aku bergegas ke belakang. Di sana, rekan-rekan grup hadrah sudah berkumpul, bershalawat lagi dengan rebana dan suara. Siapa yang mau ikut, silakan. Siapa yang tidak, tidak apa-apa. Setiap santri punya kesibukannya masing-masing.</p>
+        <p>Dan setelah shalawatan, kami main. Main benteng-bentengan, lari-larian, teriak-teriak di bawah langit malam Pemuteran. Ada yang jatuh, ada yang sembunyi di tempat paling mustahil tapi tetap ketangkap, ada yang tertawa sampai tidak bisa berlari. Di momen itu, semua beban seperti luruh. Tidak ada hafalan yang belum disetorkan, tidak ada pikiran tentang besok. Hanya tawa dan malam yang bersahabat.</p>
+    </section>
+
+    <div class="sep"><div class="sep-line"></div><div class="sep-dot"></div><div class="sep-line"></div></div>
+
+    <!-- Sebelum Mata Terpejam -->
+    <section class="section">
+        <h2 class="section-title">Sebelum Mata Terpejam</h2>
+        <p>Malam semakin larut. Aku terkadang mandi, lalu bersiap tidur. Nadhif — seperti biasa — sudah menyiapkan tempat tidur lebih dulu. Selain paling ngantukan, dia juga yang paling peka di antara kami. Tanpa diminta, ia sudah tahu apa yang dibutuhkan.</p>
+        <p>Sebelum tidur, kami berbaring dan bercerita. Cerita hantu, cerita tentang rumah, tentang masa kecil, tentang hal-hal yang kami rindukan. Obrolan yang tidak berujung, sampai salah satu dari kami pertama kali terdiam.</p>
+        <p class="last-in-section">Biasanya aku yang terlebih dahulu terlelap, saking capeknya. Nadhif mungkin masih bicara. Tapi aku sudah tidak mendengar apa-apa.</p>
+    </section>
+
+    <!-- Divider before reflection -->
+    <div class="sep" style="padding: 40px 0;"><div class="sep-line"></div><div class="sep-dot"></div><div class="sep-line"></div></div>
+
+    <!-- Yang Tidak Kusadari -->
+    <section class="section mungkin-section">
+        <h2 class="section-title">Yang Tidak Kusadari Saat Itu</h2>
+        <p>Dulu, setiap malam sebelum tidur, aku sering berpikir: kapan ya liburan? Kapan ya pulang? Aku menghitung hari seperti orang yang sedang menjalani hukuman. Bangun jam empat, ngaji, sekolah, ngaji lagi, sekolah lagi, piket, mandi, ngaji, tidur — dan mengulang. Terasa monoton. Terasa berat. Terasa seperti rutinitas yang tidak punya ujung.</p>
+        <p>Tapi sekarang — setelah semua itu berlalu — aku baru paham sesuatu yang dulu terlalu besar untuk dimengerti oleh versi Manaf yang masih tidur berdampingan dengan Nadhif di asrama Pemuteran:</p>
+    </section>
+
+    <!-- BAHWA CARDS -->
+    <section class="bahwa-section">
+
+        <div class="bahua-leading">Hari-hari yang kita anggap biasa, justru adalah hari-hari yang paling tidak biasa.</div>
+
+        <div class="bahwa-card" onclick="copyQuote(this)" data-quote="Bahwa bangun jam empat menembus dingin bersama sorban yang diperebutkan, itu adalah kebebasan — bukan keterpaksaan.">
+            <div class="bahwa-label">Bahwa...</div>
+            <p>Bangun jam empat menembus dingin bersama sorban yang diperebutkan, itu adalah <span class="bahwa-dash">kebebasan</span> — bukan keterpaksaan.</p>
+        </div>
+
+        <div class="bahwa-card" onclick="copyQuote(this)" data-quote="Bahwa makan satu piring berdua dengan Nadhif di serambi asrama, itu adalah kemewahan — bukan kekurangan.">
+            <div class="bahwa-label">Bahwa...</div>
+            <p>Makan satu piring berdua dengan Nadhif di serambi asrama, itu adalah <span class="bahwa-dash">kemewahan</span> — bukan kekurangan.</p>
+        </div>
+
+        <div class="bahwa-card" onclick="copyQuote(this)" data-quote="Bahwa tertidur saat tahiyat akhir dan diketuk ustadz, itu adalah kenangan — bukan aib.">
+            <div class="bahwa-label">Bahwa...</div>
+            <p>Tertidur saat tahiyat akhir dan diketuk ustadz, itu adalah <span class="bahwa-dash">kenangan</span> — bukan aib.</p>
+        </div>
+
+        <div class="bahwa-card" onclick="copyQuote(this)" data-quote="Bahwa duduk di cangkruk memijat pundak Kak Irvan sambil mendengar kisah panglima Islam, itu adalah pendidikan — bukan kerja.">
+            <div class="bahwa-label">Bahwa...</div>
+            <p>Duduk di cangkruk memijit pundak Kak Irvan sambil mendengar kisah panglima Islam, itu adalah <span class="bahwa-dash">pendidikan</span> — bukan kerja.</p>
+        </div>
+
+        <div class="bahwa-card" onclick="copyQuote(this)" data-quote="Bahwa main benteng-bentengan sampai larut malam di bawah langit Pemuteran, itu adalah kebahagiaan — bukan pemborosan waktu.">
+            <div class="bahwa-label">Bahwa...</div>
+            <p>Main benteng-bentengan sampai larut malam di bawah langit Pemuteran, itu adalah <span class="bahwa-dash">kebahagiaan</span> — bukan pemborosan waktu.</p>
+        </div>
+
+        <div class="bahwa-card" onclick="copyQuote(this)" data-quote="Bahwa rindu rumah yang pernah menyangkut di dada itu — itu bukan tanda lemah. Itu tanda bahwa aku manusia. Dan pondoklah yang mengajarkanku: boleh rindu, asal jangan berhenti jalan.">
+            <div class="bahwa-label">Bahwa...</div>
+            <p>Rindu rumah yang pernah menyangkut di dada itu — itu bukan tanda lemah. Itu tanda bahwa aku manusia. Dan pondoklah yang mengajarkanku: <span class="bahwa-dash">boleh rindu, asal jangan berhenti jalan.</span></p>
+        </div>
+
+    </section>
+
+    <!-- Closing Paragraphs -->
+    <section class="section mungkin-section">
+        <p>Pondok tidak pernah menjanjikan kesenangan. Pondok menjanjikan perubahan — dan perubahan itu tidak pernah terasa enak saat sedang terjadi. Tapi ketika sudah lewat, ketika sudah jauh, ketika sudah membuka kembali memori ini — barulah terasa bahwa setiap tetes keringat, setiap detik kantuk yang ditahan, setiap malam yang terasa panjang, itu semua sedang membentuk seseorang yang tidak akan pernah bisa terbentuk tanpa melewatinya.</p>
+        <p>Mungkin ada yang membaca ini dan tersenyum. Mungkin ada yang membaca ini dan tiba-tiba ingat wajah teman dekatnya. Mungkin ada yang membaca ini dan langsung membuka kontak WA, mengetik nama seseorang yang sudah lama tidak dihubungi, lalu menghapusnya lagi — karena tidak tahu harus bilang apa, tapi rindu itu nyata.</p>
+        <p class="last-in-section">Kalau itu yang terjadi, maka tulisan ini sudah berhasil. Bukan karena bahasanya indah. Tapi karena kenangan itu memang indah — aku hanya menuliskannya.</p>
+    </section>
+
+    <!-- Nadhif Ending -->
+    <section class="section nadhif-ending">
+        <p class="nadhif-p">Sedangkan Nadhif?</p>
+        <p class="nadhif-p">Dia pasti tertidur saat membaca tulisan ini.</p>
+        <p class="nadhif-punchline">Tapi tidak apa-apa. Itu memang Nadhif.</p>
+    </section>
+
+    <!-- Share -->
+    <div class="share-section">
+        <a class="share-btn" id="shareBtn" href="#">
+            <svg viewBox="0 0 24 24"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347z"/><path d="M12 0C5.373 0 0 5.373 0 12c0 2.625.846 5.059 2.284 7.034L.789 23.492a.5.5 0 00.611.611l4.458-1.495A11.943 11.943 0 0012 24c6.627 0 12-5.373 12-12S18.627 0 12 0zm0 22c-2.336 0-4.512-.768-6.262-2.064l-.438-.336-2.639.885.885-2.639-.336-.438A9.956 9.956 0 012 12C2 6.477 6.477 2 12 2s10 4.477 10 10-4.477 10-10 10z"/></svg>
+            Bagikan ke Grup Alumni
+        </a>
+    </div>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <p class="footer-accent">Assalamu'alaikum warahmatullahi wabarakatuh.</p>
+        <p>Muhammad Abdul Manaf</p>
+        <p>Pondok Pesantren Nurul Jadid, Pemuteran, Bali</p>
+        <p style="margin-top: 12px; font-size: 11px; opacity: 0.5;">Ditulis pada 30 Juni 2026</p>
+    </footer>
 </div>
-<div class="bahwa-card" data-quote="Bahwa makan satu piring berdua dengan Nadhif di serambi asrama, itu adalah kemewahan — bukan kekurangan.">
-<div class="bahwa-label">Bahwa...</div>
-<p>Makan satu piring berdua dengan Nadhif di serambi asrama, itu adalah <span class="bahwa-dash">kemewahan</span> — bukan kekurangan.</p>
-</div>
-<div class="bahwa-card" data-quote="Bahwa tertidur saat tahiyat akhir dan diketuk ustadz, itu adalah kenangan — bukan aib.">
-<div class="bahwa-label">Bahwa...</div>
-<p>Tertidur saat tahiyat akhir dan diketuk ustadz, itu adalah <span class="bahwa-dash">kenangan</span> — bukan aib.</p>
-</div>
-<div class="bahwa-card" data-quote="Bahwa duduk di cangkruk memijat pundak Kak Irvan sambil mendengar kisah panglima Islam, itu adalah pendidikan — bukan kerja.">
-<div class="bahwa-label">Bahwa...</div>
-<p>Duduk di cangkruk memijit pundak Kak Irvan sambil mendengar kisah panglima Islam, itu adalah <span class="bahwa-dash">pendidikan</span> — bukan kerja.</p>
-</div>
-<div class="bahwa-card" data-quote="Bahwa main benteng-bentengan sampai larut malam di bawah langit Pemuteran, itu adalah kebahagiaan — bukan pemborosan waktu.">
-<div class="bahwa-label">Bahwa...</div>
-<p>Main benteng-bentengan sampai larut malam di bawah langit Pemuteran, itu adalah <span class="bahwa-dash">kebahagiaan</span> — bukan pemborosan waktu.</p>
-</div>
-<div class="bahwa-card" data-quote="Bahwa rindu rumah yang pernah menyangkut di dada itu — itu bukan tanda lemah. Itu tanda bahwa aku manusia. Dan pondoklah yang mengajarkanku: boleh rindu, asal jangan berhenti jalan.">
-<div class="bahwa-label">Bahwa...</div>
-<p>Rindu rumah yang pernah menyangkut di dada itu — itu bukan tanda lemah. Itu tanda bahwa aku manusia. Dan pondoklah yang mengajarkanku: <span class="bahwa-dash">boleh rindu, asal jangan berhenti jalan.</span></p>
-</div>
-</section>
-<!-- Closing Paragraphs -->
-<section class="section mungkin-section">
-<p>Pondok tidak pernah menjanjikan kesenangan. Pondok menjanjikan perubahan — dan perubahan itu tidak pernah terasa enak saat sedang terjadi. Tapi ketika sudah lewat, ketika sudah jauh, ketika sudah membuka kembali memori ini — barulah terasa bahwa setiap tetes keringat, setiap detik kantuk yang ditahan, setiap malam yang terasa panjang, itu semua sedang membentuk seseorang yang tidak akan pernah bisa terbentuk tanpa melewatinya.</p>
-<p>Mungkin ada yang membaca ini dan tersenyum. Mungkin ada yang membaca ini dan tiba-tiba ingat wajah teman dekatnya. Mungkin ada yang membaca ini dan langsung membuka kontak WA, mengetik nama seseorang yang sudah lama tidak dihubungi, lalu menghapusnya lagi — karena tidak tahu harus bilang apa, tapi rindu itu nyata.</p>
-<p class="last-in-section">Kalau itu yang terjadi, maka tulisan ini sudah berhasil. Bukan karena bahasanya indah. Tapi karena kenangan itu memang indah — aku hanya menuliskannya.</p>
-</section>
-<!-- Nadhif Ending -->
-<section class="section nadhif-ending">
-<p class="nadhif-p">Sedangkan Nadhif?</p>
-<p class="nadhif-p">Dia pasti tertidur saat membaca tulisan ini.</p>
-<p class="nadhif-punchline">Tapi tidak apa-apa. Itu memang Nadhif.</p>
-</section>
-<!-- Share -->
-<div class="share-section"><a id="shareBtn" class="share-btn" href="#"> Bagikan ke Grup Alumni </a></div>
-<!-- Footer --><footer class="footer">
-<p class="footer-accent">Assalamu'alaikum warahmatullahi wabarakatuh.</p>
-<p>Muhammad Abdul Manaf</p>
-<p>Pondok Pesantren Nurul Jadid, Pemuteran, Bali</p>
-<p style="margin-top: 12px; font-size: 11px; opacity: 0.5;">Ditulis pada 30 Juni 2026</p>
-</footer></div>
+
+<script>
+// Stars
+(function() {
+    const container = document.getElementById('stars');
+    const count = window.innerWidth < 640 ? 60 : 120;
+    for (let i = 0; i < count; i++) {
+        const star = document.createElement('div');
+        star.className = 'star';
+        const size = Math.random() * 2 + 0.5;
+        star.style.cssText = `
+            width: ${size}px;
+            height: ${size}px;
+            left: ${Math.random() * 100}%;
+            top: ${Math.random() * 100}%;
+            --dur: ${Math.random() * 4 + 3}s;
+            --delay: ${Math.random() * 5}s;
+            --max-op: ${Math.random() * 0.5 + 0.2};
+        `;
+        container.appendChild(star);
+    }
+})();
+
+// Progress Bar
+const progressBar = document.getElementById('progress-bar');
+const backTop = document.getElementById('back-top');
+
+window.addEventListener('scroll', function() {
+    const scrollTop = window.scrollY;
+    const docHeight = document.documentElement.scrollHeight - window.innerHeight;
+    const progress = (scrollTop / docHeight) * 100;
+    progressBar.style.width = progress + '%';
+
+    if (scrollTop > 600) {
+        backTop.classList.add('show');
+    } else {
+        backTop.classList.remove('show');
+    }
+});
+
+// Scroll Reveal
+const sections = document.querySelectorAll('.section');
+const bahwaCards = document.querySelectorAll('.bahwa-card');
+
+const observer = new IntersectionObserver(function(entries) {
+    entries.forEach(function(entry) {
+        if (entry.isIntersecting) {
+            entry.target.classList.add('visible');
+        }
+    });
+}, {
+    threshold: 0.15,
+    rootMargin: '0px 0px -40px 0px'
+});
+
+sections.forEach(function(s) { observer.observe(s); });
+
+const cardObserver = new IntersectionObserver(function(entries) {
+    entries.forEach(function(entry) {
+        if (entry.isIntersecting) {
+            // Stagger delay
+            const cards = document.querySelectorAll('.bahwa-card');
+            const index = Array.from(cards).indexOf(entry.target);
+            setTimeout(function() {
+                entry.target.classList.add('visible');
+            }, index * 150);
+        }
+    });
+}, {
+    threshold: 0.1,
+    rootMargin: '0px 0px -20px 0px'
+});
+
+bahwaCards.forEach(function(c) { cardObserver.observe(c); });
+
+// Copy Quote
+function copyQuote(el) {
+    const text = el.getAttribute('data-quote');
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(showToast);
+    } else {
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand('copy');
+        document.body.removeChild(ta);
+        showToast();
+    }
+}
+
+function showToast() {
+    const toast = document.getElementById('copyToast');
+    toast.classList.add('show');
+    setTimeout(function() {
+        toast.classList.remove('show');
+    }, 2000);
+}
+
+// Share Button
+document.getElementById('shareBtn').addEventListener('click', function(e) {
+    e.preventDefault();
+    const text = '📖 "Sehari di Pondok" — tulisan Muhammad Abdul Manaf tentang kesehariannya di Pondok Pesantren Nurul Jadid, Pemuteran.\n\nBaca di sini:\n' + window.location.href;
+    const waUrl = 'https://wa.me/?text=' + encodeURIComponent(text);
+    window.open(waUrl, '_blank');
+});
+</script>
+
+</body>
+</html>
